@@ -1,0 +1,6 @@
+using BookingSystem.Application.AvailabilityExceptions.ReadModels;
+using BookingSystem.Shared.Mediator;
+
+namespace BookingSystem.Application.AvailabilityExceptions.Queries.GetAvailabilityExceptionById;
+
+public record GetAvailabilityExceptionByIdQuery(Guid AvailabilityExceptionId) : IRequest<AvailabilityExceptionReadModel>;

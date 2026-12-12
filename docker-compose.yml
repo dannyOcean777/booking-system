@@ -1,0 +1,67 @@
+# Local development infrastructure: two PostgreSQL instances (write + read),
+# kept in sync via native logical replication (see docker/write-init/).
+#
+# Start:  docker compose up -d
+# Stop:   docker compose down
+# Reset:  docker compose down -v   (deletes all data, including replication state)
+
+name: booking-system
+
+services:
+  booking_db_write:
+    image: postgres:16
+    container_name: booking_db_write
+    environment:
+      POSTGRES_DB: booking_write
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    command:
+      - "postgres"
+      - "-c"
+      - "wal_level=logical"
+      - "-c"
+      - "max_replication_slots=10"
+      - "-c"
+      - "max_wal_senders=10"
+    ports:
+      - "55432:5432"
+    volumes:
+      - booking_write_data:/var/lib/postgresql/data
+      - ./docker/write-init:/docker-entrypoint-initdb.d
+    networks:
+      - booking_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d booking_write"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  booking_db_read:
+    image: postgres:16
+    container_name: booking_db_read
+    environment:
+      POSTGRES_DB: booking_read
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    depends_on:
+      booking_db_write:
+        condition: service_healthy
+    ports:
+      - "55434:5432"
+    volumes:
+      - booking_read_data:/var/lib/postgresql/data
+    networks:
+      - booking_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d booking_read"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  booking_write_data:
+  booking_read_data:
+
+networks:
+  booking_network:
+    driver: bridge

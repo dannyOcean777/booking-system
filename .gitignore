@@ -1,0 +1,22 @@
+# .NET build output
+**/bin/
+**/obj/
+
+# User-specific
+*.user
+
+# OS/editor cruft
+.DS_Store
+.vs/
+.vscode/
+
+# Serilog file sink output
+**/logs/
+
+# Private working notes, not meant for the public repo
+SPEC.md
+Docs/
+
+# Local secrets (JWT signing keys, connection strings) — copy
+# appsettings.Development.json.example to this filename and fill it in
+appsettings.Development.json
